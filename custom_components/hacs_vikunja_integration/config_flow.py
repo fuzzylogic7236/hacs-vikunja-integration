@@ -86,6 +86,9 @@ class VikunjaFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                     ),
                 }
             ),
+            description_placeholders={
+                "url": "https://github.com/craftoncu/hacs-vikunja-integration"
+            },
             errors=_errors,
         )
 

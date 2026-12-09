@@ -2,7 +2,7 @@
     "config": {
         "step": {
             "user": {
-                "description": "If you need help with the configuration have a look here: https://github.com/craftoncu/hacs-vikunja-integration",
+                "description": "If you need help with the configuration have a look here: {url}",
                 "data": {
                     "api_key": "API-Key",
                     "api_url": "Vikunja-API Address"
