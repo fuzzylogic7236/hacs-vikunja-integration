@@ -22,27 +22,21 @@ from .coordinator import VikunjaDataUpdateCoordinator
 
 SCAN_INTERVAL = timedelta(minutes=15)
 
-TODO_STATUS_MAP = {
-    "needsAction": TodoItemStatus.NEEDS_ACTION,  # probably not_started
-    "completed": TodoItemStatus.COMPLETED,
-}
-TODO_STATUS_MAP_INV = {v: k for k, v in TODO_STATUS_MAP.items()}
 
-
-def _convert_todo_item(item: TodoItem) -> dict[str, str | None]:
-    """Convert TodoItem dataclass items to dictionary of attributes the tasks API."""
-    result: dict[str, str | None] = {}
-    result["title"] = item.summary
-    if item.status is not None:
-        result["status"] = TODO_STATUS_MAP_INV[item.status]
-    else:
-        result["status"] = TodoItemStatus.NEEDS_ACTION
+def _convert_todo_item(item: TodoItem) -> dict[str, any]:
+    """Convert a TodoItem into a Vikunja task payload."""
+    result: dict[str, any] = {
+        "title": item.summary,
+        "done": item.status == TodoItemStatus.COMPLETED,
+    }
+    if item.description is not None:
+        result["description"] = item.description
     if (due := item.due) is not None:
         # due API field is a timestamp string, but with only date resolution
-        result["due"] = dt_util.start_of_local_day(due).isoformat()
-    else:
-        result["due"] = None
-    result["notes"] = item.description
+        if isinstance(due, datetime):
+            result["due_date"] = due.isoformat()
+        else:
+            result["due_date"] = dt_util.start_of_local_day(due).isoformat()
     return result
 
 
@@ -65,7 +59,7 @@ def _convert_api_item(item: dict[str, str]) -> TodoItem:
         uid=str(item["id"]),
         status=status,
         due=due,
-        description=item["description"],
+        description=item.get("description"),
     )
 
 
@@ -97,12 +91,11 @@ class VikunjaTaskTodoListEntity(
 
     _attr_has_entity_name = True
     _attr_supported_features = (
-        #        TodoListEntityFeature.CREATE_TODO_ITEM
-        TodoListEntityFeature.UPDATE_TODO_ITEM
-        #        | TodoListEntityFeature.DELETE_TODO_ITEM
-        #        | TodoListEntityFeature.MOVE_TODO_ITEM
-        #        | TodoListEntityFeature.SET_DUE_DATE_ON_ITEM
-        #        | TodoListEntityFeature.SET_DESCRIPTION_ON_ITEM
+        TodoListEntityFeature.CREATE_TODO_ITEM
+        | TodoListEntityFeature.UPDATE_TODO_ITEM
+        | TodoListEntityFeature.DELETE_TODO_ITEMS
+        | TodoListEntityFeature.SET_DUE_DATE_ON_ITEM
+        | TodoListEntityFeature.SET_DESCRIPTION_ON_ITEM
     )
 
     def __init__(
@@ -134,35 +127,20 @@ class VikunjaTaskTodoListEntity(
         )
         await self.coordinator.async_refresh()
 
-    # async def async_create_todo_item(self, item: TodoItem) -> None:
-    #     """Add an item to the To-do list."""
-    #     await self.coordinator.api.insert(
-    #         self._project_id,
-    #         task=_convert_todo_item(item),
-    #     )
-    #     await self.coordinator.async_refresh()
+    async def async_create_todo_item(self, item: TodoItem) -> None:
+        """Add an item to the To-do list."""
+        await self.coordinator.client.create_task(
+            self._project_id,
+            _convert_todo_item(item),
+        )
+        await self.coordinator.async_refresh()
 
-    # async def async_delete_todo_items(self, uids: list[str]) -> None:
-    #     """Delete To-do items."""
-    #     await self.coordinator.api.delete(self._task_list_id, uids)
-    #     await self.coordinator.async_refresh()
-
-    # async def async_move_todo_item(
-    #     self, uid: str, previous_uid: str | None = None
-    # ) -> None:
-    #     """Re-order a To-do item."""
-    #     await self.coordinator.api.move(self._task_list_id, uid, previous=previous_uid)
-    #     await self.coordinator.async_refresh()
-
-
-# def _order_tasks(tasks: list[dict[str, Any]]) -> list[dict[str, Any]]:
-#     """Order the task items response.
-
-#     All tasks have an order amongst their sibblings based on position.
-
-#         Home Assistant To-do items do not support the Google Task parent/sibbling
-#     relationships and the desired behavior is for them to be filtered.
-#     """
-#     parents = [task for task in tasks if task.get("parent") is None]
-#     parents.sort(key=lambda task: task["position"])
-#     return parents
+    async def async_delete_todo_items(self, uids: list[str]) -> None:
+        """Delete To-do items."""
+        try:
+            for uid in uids:
+                await self.coordinator.client.delete_task(uid)
+        finally:
+            # Refresh even on partial failure so successful deletions
+            # don't keep showing as current items.
+            await self.coordinator.async_refresh()
