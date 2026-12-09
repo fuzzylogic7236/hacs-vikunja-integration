@@ -71,16 +71,13 @@ async def async_setup_entry(
     api: HacsVikunjaIntegrationApiClient = hass.data[DOMAIN][entry.entry_id]
     projects = await api.list_projects()
     async_add_entities(
-        (
-            VikunjaTaskTodoListEntity(
-                VikunjaDataUpdateCoordinator(hass, api, project["id"]),
-                project["title"],
-                entry.entry_id,
-                project["id"],
-            )
-            for project in projects
-        ),
-        True,
+        VikunjaTaskTodoListEntity(
+            hass.data[DOMAIN][f"project_{project['id']}"],
+            project["title"],
+            entry.entry_id,
+            project["id"],
+        )
+        for project in projects
     )
 
 
