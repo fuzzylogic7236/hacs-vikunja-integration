@@ -11,7 +11,7 @@
 
 Platform | Description
 -- | --
-`todo-List` | One list for every project in Vikunja the user has access to.
+`todo-List` | One list for every project in Vikunja the user has access to. Tasks can be created, edited, completed and deleted from Home Assistant.
 
 
 ## Installation

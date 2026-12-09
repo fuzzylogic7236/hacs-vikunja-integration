@@ -56,6 +56,15 @@ class HacsVikunjaIntegrationApiClient:
         url = f"{self._api_url}/projects/{project_id}/tasks"
         return await self._api_wrapper(method="get", url=url, headers=headers)
 
+    async def create_task(self, project_id: str, task: dict[str, any]) -> any:
+        """Create a task in a Vikunja project."""
+        headers = {
+            "Authorization": f"Bearer {self._api_key}",
+            "Content-type": "application/json; charset=UTF-8",
+        }
+        url = f"{self._api_url}/projects/{project_id}/tasks"
+        return await self._api_wrapper(method="put", url=url, data=task, headers=headers)
+
     async def update_task(self, task_id: int, done: bool) -> any:
         """Update a task's title in Vikunja."""
         headers = {
@@ -66,14 +75,14 @@ class HacsVikunjaIntegrationApiClient:
         url = f"{self._api_url}/tasks/{task_id}"
         return await self._api_wrapper(method="post", url=url, data=data, headers=headers)
 
-    # async def async_vikunja_delete_task(self, task_id: int) -> any:
-    #     """Delete a task in Vikunja."""
-    #     headers = {
-    #         "Authorization": f"Bearer {self._api_key}",
-    #         "Content-type": "application/json; charset=UTF-8",
-    #     }
-    #     url = f"{self._api_url}/tasks/{task_id}"
-    #     return await self._api_wrapper(method="delete", url=url, headers=headers)
+    async def delete_task(self, task_id: int) -> any:
+        """Delete a task in Vikunja."""
+        headers = {
+            "Authorization": f"Bearer {self._api_key}",
+            "Content-type": "application/json; charset=UTF-8",
+        }
+        url = f"{self._api_url}/tasks/{task_id}"
+        return await self._api_wrapper(method="delete", url=url, headers=headers)
 
     async def _api_wrapper(
         self,
