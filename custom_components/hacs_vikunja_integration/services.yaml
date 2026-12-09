@@ -1,0 +1,42 @@
+create_task:
+  name: Create task
+  description: Creates a new task in the Vikunja project of the targeted to-do list.
+  target:
+    entity:
+      integration: hacs_vikunja_integration
+      domain: todo
+  fields:
+    title:
+      name: Title
+      description: The title of the task.
+      required: true
+      selector:
+        text:
+    description:
+      name: Description
+      description: An optional description for the task.
+      required: false
+      selector:
+        text:
+          multiline: true
+    due_date:
+      name: Due date
+      description: An optional due date for the task.
+      required: false
+      selector:
+        date:
+    priority:
+      name: Priority
+      description: Task priority from 0 (unset) to 5 (do now).
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 5
+          mode: slider
+    labels:
+      name: Labels
+      description: Comma-separated label names to attach. Labels that don't exist yet are created in Vikunja.
+      required: false
+      selector:
+        text:

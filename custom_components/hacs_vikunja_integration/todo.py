@@ -17,8 +17,9 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
 from .api import HacsVikunjaIntegrationApiClient
-from .const import DOMAIN
+from .const import DOMAIN, CONF_TODO_PROJECTS
 from .coordinator import VikunjaDataUpdateCoordinator
+from . import selected_project_ids
 
 SCAN_INTERVAL = timedelta(minutes=15)
 
@@ -70,6 +71,7 @@ async def async_setup_entry(
     """Set up the Tasks todo platform."""
     api: HacsVikunjaIntegrationApiClient = hass.data[DOMAIN][entry.entry_id]
     projects = await api.list_projects()
+    todo_ids = selected_project_ids(entry, CONF_TODO_PROJECTS, projects)
     async_add_entities(
         VikunjaTaskTodoListEntity(
             hass.data[DOMAIN][f"project_{project['id']}"],
@@ -78,6 +80,7 @@ async def async_setup_entry(
             project["id"],
         )
         for project in projects
+        if str(project["id"]) in todo_ids
     )
 
 
@@ -107,6 +110,11 @@ class VikunjaTaskTodoListEntity(
         self._attr_name = name.capitalize()
         self._attr_unique_id = f"{config_entry_id}-{project_id}"
         self._project_id = project_id
+
+    @property
+    def project_id(self) -> str:
+        """Return the Vikunja project id of this list."""
+        return self._project_id
 
     @property
     def todo_items(self) -> list[TodoItem] | None:
