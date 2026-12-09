@@ -10,7 +10,7 @@ from .api import HacsVikunjaIntegrationApiClient
 from .const import DOMAIN, CONF_API_URL, CONF_API_KEY
 from .coordinator import VikunjaDataUpdateCoordinator
 
-PLATFORMS: list[Platform] = [Platform.TODO]
+PLATFORMS: list[Platform] = [Platform.CALENDAR, Platform.TODO]
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up this integration using UI."""

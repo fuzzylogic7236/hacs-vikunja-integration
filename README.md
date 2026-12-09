@@ -12,6 +12,7 @@
 Platform | Description
 -- | --
 `todo-List` | One list for every project in Vikunja the user has access to. Tasks can be created, edited, completed and deleted from Home Assistant.
+`calendar` | One calendar for every project in Vikunja the user has access to. Tasks with a due date show up as all-day events on that date; tasks with a start date span from their start date to their due (or end) date. Completed tasks are prefixed with a checkmark.
 
 
 ## Installation
