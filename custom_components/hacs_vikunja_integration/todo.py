@@ -112,6 +112,11 @@ class VikunjaTaskTodoListEntity(
         self._project_id = project_id
 
     @property
+    def project_id(self) -> str:
+        """Return the Vikunja project id of this list."""
+        return self._project_id
+
+    @property
     def todo_items(self) -> list[TodoItem] | None:
         """Get the current set of To-do items."""
         if self.coordinator.data is None:

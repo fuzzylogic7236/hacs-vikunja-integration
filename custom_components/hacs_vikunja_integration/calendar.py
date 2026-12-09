@@ -13,20 +13,8 @@ from homeassistant.util import dt as dt_util
 from .api import HacsVikunjaIntegrationApiClient
 from .const import DOMAIN, CONF_CALENDAR_PROJECTS
 from .coordinator import VikunjaDataUpdateCoordinator
+from .util import parse_vikunja_date
 from . import selected_project_ids
-
-# Vikunja returns this value when a date field is not set
-ZERO_DATE_PREFIX = "0001-01-01"
-
-
-def _parse_vikunja_date(value: str | None) -> datetime | None:
-    """Parse a Vikunja date string, treating unset (zero) dates as None."""
-    if not value or value.startswith(ZERO_DATE_PREFIX):
-        return None
-    try:
-        return datetime.fromisoformat(value)
-    except ValueError:
-        return None
 
 
 def _convert_api_item(item: dict[str, any]) -> CalendarEvent | None:
@@ -37,15 +25,15 @@ def _convert_api_item(item: dict[str, any]) -> CalendarEvent | None:
     otherwise it appears as a single all-day event on its due (or end) date.
     """
     start = (
-        _parse_vikunja_date(item.get("start_date"))
-        or _parse_vikunja_date(item.get("due_date"))
-        or _parse_vikunja_date(item.get("end_date"))
+        parse_vikunja_date(item.get("start_date"))
+        or parse_vikunja_date(item.get("due_date"))
+        or parse_vikunja_date(item.get("end_date"))
     )
     if start is None:
         return None
     end = (
-        _parse_vikunja_date(item.get("due_date"))
-        or _parse_vikunja_date(item.get("end_date"))
+        parse_vikunja_date(item.get("due_date"))
+        or parse_vikunja_date(item.get("end_date"))
         or start
     )
 

@@ -84,6 +84,37 @@ class HacsVikunjaIntegrationApiClient:
         url = f"{self._api_url}/tasks/{task_id}"
         return await self._api_wrapper(method="delete", url=url, headers=headers)
 
+    async def list_labels(self) -> list[dict[str, any]]:
+        """List all labels."""
+        headers = {
+            "Authorization": f"Bearer {self._api_key}",
+            "Content-type": "application/json; charset=UTF-8",
+        }
+        url = f"{self._api_url}/labels"
+        return await self._api_wrapper(method="get", url=url, headers=headers)
+
+    async def create_label(self, title: str) -> dict[str, any]:
+        """Create a label in Vikunja."""
+        headers = {
+            "Authorization": f"Bearer {self._api_key}",
+            "Content-type": "application/json; charset=UTF-8",
+        }
+        url = f"{self._api_url}/labels"
+        return await self._api_wrapper(
+            method="put", url=url, data={"title": title}, headers=headers
+        )
+
+    async def add_label_to_task(self, task_id: int, label_id: int) -> any:
+        """Attach a label to a task in Vikunja."""
+        headers = {
+            "Authorization": f"Bearer {self._api_key}",
+            "Content-type": "application/json; charset=UTF-8",
+        }
+        url = f"{self._api_url}/tasks/{task_id}/labels"
+        return await self._api_wrapper(
+            method="put", url=url, data={"label_id": label_id}, headers=headers
+        )
+
     async def _api_wrapper(
         self,
         method: str,

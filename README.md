@@ -13,6 +13,7 @@ Platform | Description
 -- | --
 `todo-List` | One list for every project in Vikunja the user has access to. Tasks can be created, edited, completed and deleted from Home Assistant.
 `calendar` | One calendar for every project in Vikunja the user has access to. Tasks with a due date show up as all-day events on that date; tasks with a start date span from their start date to their due (or end) date. Completed tasks are prefixed with a checkmark.
+`sensor` | Per project: an "open tasks" sensor and an "overdue tasks" sensor, each listing the matching tasks (with due date, priority and labels) as attributes.
 
 
 ## Installation
@@ -45,6 +46,43 @@ By default every project is synced both as a to-do list and as a calendar. To ch
 - **Projects shown in the calendar** — the selected projects each get a calendar entity.
 
 A project deselected in both lists is not synced at all.
+
+The options dialog also lets you set the **update interval** (1–60 minutes, default 5) controlling how often tasks are polled from Vikunja.
+
+## Actions
+
+### `hacs_vikunja_integration.create_task`
+
+Creates a task in the project of the targeted to-do list. Fields: `title` (required), `description`, `due_date`, `priority` (0–5), and `labels` (comma-separated; missing labels are created in Vikunja). Because it targets a to-do list entity, it works in automations, scripts, and voice assistants (expose a script to Assist).
+
+```yaml
+action: hacs_vikunja_integration.create_task
+target:
+  entity_id: todo.household
+data:
+  title: "Take out the trash"
+  due_date: "{{ now().date() }}"
+  priority: 3
+  labels: "chores, home"
+```
+
+## Events
+
+When an open task reaches its due date, the integration fires a `hacs_vikunja_integration_task_due` event (once per task, until it is completed or rescheduled). Event data: `task_id`, `project_id`, `title`, `due_date`, `overdue`.
+
+Example notification automation:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: hacs_vikunja_integration_task_due
+actions:
+  - action: notify.notify
+    data:
+      title: "Task due: {{ trigger.event.data.title }}"
+      message: "Due {{ trigger.event.data.due_date }}"
+```
+
 
 ## Contributions are welcome!
 

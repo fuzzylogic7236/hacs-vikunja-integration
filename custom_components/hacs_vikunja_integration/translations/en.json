@@ -22,7 +22,8 @@
                 "description": "Choose which Vikunja projects are synced. Projects unchecked in both lists are not synced at all.",
                 "data": {
                     "todo_projects": "Projects synced as to-do lists",
-                    "calendar_projects": "Projects shown in the calendar"
+                    "calendar_projects": "Projects shown in the calendar",
+                    "update_interval": "Update interval (minutes)"
                 }
             }
         },

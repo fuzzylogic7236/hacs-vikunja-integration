@@ -20,6 +20,10 @@ from .const import (
     CONF_API_KEY,
     CONF_TODO_PROJECTS,
     CONF_CALENDAR_PROJECTS,
+    CONF_UPDATE_INTERVAL,
+    DEFAULT_UPDATE_INTERVAL,
+    MIN_UPDATE_INTERVAL,
+    MAX_UPDATE_INTERVAL,
 )
 
 
@@ -170,6 +174,19 @@ class VikunjaOptionsFlowHandler(config_entries.OptionsFlow):
                             options=project_options,
                             multiple=True,
                             mode=selector.SelectSelectorMode.DROPDOWN,
+                        ),
+                    ),
+                    vol.Required(
+                        CONF_UPDATE_INTERVAL,
+                        default=self._config_entry.options.get(
+                            CONF_UPDATE_INTERVAL, DEFAULT_UPDATE_INTERVAL
+                        ),
+                    ): selector.NumberSelector(
+                        selector.NumberSelectorConfig(
+                            min=MIN_UPDATE_INTERVAL,
+                            max=MAX_UPDATE_INTERVAL,
+                            unit_of_measurement="min",
+                            mode=selector.NumberSelectorMode.SLIDER,
                         ),
                     ),
                 }
