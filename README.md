@@ -37,6 +37,15 @@ Configuration for this integration is done through the user interface (UI).
 
 2. Generate an API key inside the Vikunja portal to authenticate the integration.
 
+### Choosing which projects are synced
+
+By default every project is synced both as a to-do list and as a calendar. To change this, open the integration's options (Settings > Devices & Services > Vikunja > Configure):
+
+- **Projects synced as to-do lists** — the selected projects each get a to-do list entity.
+- **Projects shown in the calendar** — the selected projects each get a calendar entity.
+
+A project deselected in both lists is not synced at all.
+
 ## Contributions are welcome!
 
 If you want to contribute to this please read the [Contribution guidelines](CONTRIBUTING.md)

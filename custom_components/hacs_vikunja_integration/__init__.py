@@ -7,10 +7,30 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import HacsVikunjaIntegrationApiClient
-from .const import DOMAIN, CONF_API_URL, CONF_API_KEY
+from .const import (
+    DOMAIN,
+    CONF_API_URL,
+    CONF_API_KEY,
+    CONF_TODO_PROJECTS,
+    CONF_CALENDAR_PROJECTS,
+)
 from .coordinator import VikunjaDataUpdateCoordinator
 
 PLATFORMS: list[Platform] = [Platform.CALENDAR, Platform.TODO]
+
+
+def selected_project_ids(entry: ConfigEntry, conf_key: str, projects: list[dict]) -> set[str]:
+    """Return the project ids enabled for a platform.
+
+    Falls back to all projects when the option has never been set.
+    """
+    all_ids = {str(project["id"]) for project in projects}
+    selected = entry.options.get(conf_key)
+    if selected is None:
+        return all_ids
+    # Ignore ids of projects that no longer exist
+    return {str(project_id) for project_id in selected} & all_ids
+
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up this integration using UI."""
@@ -24,8 +44,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Fetch all projects from Vikunja
     projects = await client.list_projects()
 
-    # Create a coordinator for each project
+    # Create a coordinator for each project used by at least one platform
+    synced_ids = selected_project_ids(
+        entry, CONF_TODO_PROJECTS, projects
+    ) | selected_project_ids(entry, CONF_CALENDAR_PROJECTS, projects)
     for project in projects:
+        if str(project["id"]) not in synced_ids:
+            continue
         coordinator = VikunjaDataUpdateCoordinator(
             hass=hass,
             client=client,

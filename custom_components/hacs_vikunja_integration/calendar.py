@@ -11,8 +11,9 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
 from .api import HacsVikunjaIntegrationApiClient
-from .const import DOMAIN
+from .const import DOMAIN, CONF_CALENDAR_PROJECTS
 from .coordinator import VikunjaDataUpdateCoordinator
+from . import selected_project_ids
 
 # Vikunja returns this value when a date field is not set
 ZERO_DATE_PREFIX = "0001-01-01"
@@ -75,6 +76,7 @@ async def async_setup_entry(
     """Set up the Vikunja calendar platform."""
     api: HacsVikunjaIntegrationApiClient = hass.data[DOMAIN][entry.entry_id]
     projects = await api.list_projects()
+    calendar_ids = selected_project_ids(entry, CONF_CALENDAR_PROJECTS, projects)
     async_add_entities(
         VikunjaTaskCalendarEntity(
             hass.data[DOMAIN][f"project_{project['id']}"],
@@ -83,6 +85,7 @@ async def async_setup_entry(
             project["id"],
         )
         for project in projects
+        if str(project["id"]) in calendar_ids
     )
 
 

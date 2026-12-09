@@ -14,5 +14,20 @@
             "connection": "Unable to connect to the server.",
             "unknown": "Unknown error occurred."
         }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Vikunja projects",
+                "description": "Choose which Vikunja projects are synced. Projects unchecked in both lists are not synced at all.",
+                "data": {
+                    "todo_projects": "Projects synced as to-do lists",
+                    "calendar_projects": "Projects shown in the calendar"
+                }
+            }
+        },
+        "error": {
+            "connection": "Unable to connect to the server."
+        }
     }
 }
