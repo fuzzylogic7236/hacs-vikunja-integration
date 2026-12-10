@@ -65,15 +65,14 @@ class HacsVikunjaIntegrationApiClient:
         url = f"{self._api_url}/projects/{project_id}/tasks"
         return await self._api_wrapper(method="put", url=url, data=task, headers=headers)
 
-    async def update_task(self, task_id: int, done: bool) -> any:
-        """Update a task's title in Vikunja."""
+    async def update_task(self, task_id: int, task: dict[str, any]) -> any:
+        """Update a task in Vikunja."""
         headers = {
             "Authorization": f"Bearer {self._api_key}",
             "Content-type": "application/json; charset=UTF-8",
         }
-        data = {"done": done}
         url = f"{self._api_url}/tasks/{task_id}"
-        return await self._api_wrapper(method="post", url=url, data=data, headers=headers)
+        return await self._api_wrapper(method="post", url=url, data=task, headers=headers)
 
     async def delete_task(self, task_id: int) -> any:
         """Delete a task in Vikunja."""
