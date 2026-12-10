@@ -126,10 +126,13 @@ class VikunjaTaskTodoListEntity(
     async def async_update_todo_item(self, item: TodoItem) -> None:
         """Update a To-do item."""
         uid: str = cast(str, item.uid)
-        await self.coordinator.client.update_task(
-            uid,
-            item.status == TodoItemStatus.COMPLETED,
-        )
+        payload = _convert_todo_item(item)
+        # Vikunja's POST /tasks only updates fields present in the payload;
+        # explicitly clear fields the user removed in Home Assistant.
+        payload.setdefault("description", "")
+        if "due_date" not in payload:
+            payload["due_date"] = "0001-01-01T00:00:00Z"
+        await self.coordinator.client.update_task(uid, payload)
         await self.coordinator.async_refresh()
 
     async def async_create_todo_item(self, item: TodoItem) -> None:
