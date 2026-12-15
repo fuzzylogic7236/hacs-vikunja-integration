@@ -1,5 +1,5 @@
 {
-    "name": "HACS Vikunja Integration",
+    "name": "Vikunja",
     "filename": "hacs_vikunja_integration.zip",
     "hide_default_branch": true,
     "homeassistant": "2024.1.5",
