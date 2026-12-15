@@ -1,6 +1,6 @@
 {
   "domain": "hacs_vikunja_integration",
-  "name": "HACS Vikunja Integration",
+  "name": "Vikunja",
   "codeowners": [
     "@craftoncu"
   ],
