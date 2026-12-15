@@ -1,6 +1,8 @@
 ![Logo](logo.png)
 
-# Hacs Vikunja Integration
+# Vikunja
+
+A [Home Assistant](https://www.home-assistant.io) integration for [Vikunja](https://vikunja.io), distributed via HACS.
 
 [![GitHub Release][releases-shield]][releases]
 [![GitHub Activity][commits-shield]][commits]
